@@ -1,4 +1,4 @@
- class NumberIterator:
+class NumberIterator:
 
     def __init__(self, start, end):
         self.current = start
