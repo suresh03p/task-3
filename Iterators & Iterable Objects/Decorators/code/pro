@@ -1,0 +1,127 @@
+from contextlib import contextmanager
+import time
+
+# ==========================================================
+# 1. File Manager Context Manager
+# ==========================================================
+class FileManager:
+
+    def __init__(self, filename, mode):
+        self.filename = filename
+        self.mode = mode
+        self.file = None
+
+    def __enter__(self):
+        print(f"Opening file: {self.filename}")
+        self.file = open(self.filename, self.mode)
+        return self.file
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        print("Closing file...")
+        if self.file:
+            self.file.close()
+
+        if exc_type:
+            print(f"Exception occurred: {exc_value}")
+
+        return False
+
+
+# ==========================================================
+# 2. Database Connection Simulator
+# ==========================================================
+class DatabaseConnection:
+
+    def __enter__(self):
+        print("Database Connected")
+        self.connection = "DB_CONNECTION"
+        return self
+
+    def execute(self, query):
+        print(f"Executing Query: {query}")
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        print("Database Connection Closed")
+
+        if exc_type:
+            print(f"Database Error: {exc_value}")
+
+        return False
+
+
+# ==========================================================
+# 3. Timer Context Manager
+# ==========================================================
+class Timer:
+
+    def __enter__(self):
+        self.start_time = time.time()
+        print("Timer Started")
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        end_time = time.time()
+        duration = end_time - self.start_time
+
+        print(f"Execution Time: {duration:.4f} seconds")
+
+
+# ==========================================================
+# 4. Transaction Context Manager
+# ==========================================================
+class Transaction:
+
+    def __enter__(self):
+        print("Transaction Started")
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+
+        if exc_type:
+            print("Transaction Rollback")
+            print(f"Reason: {exc_value}")
+        else:
+            print("Transaction Commit")
+
+        return False
+
+
+# ==========================================================
+# 5. contextlib Example
+# ==========================================================
+@contextmanager
+def managed_resource(resource_name):
+
+    print(f"Acquiring Resource: {resource_name}")
+
+    try:
+        yield resource_name
+
+    except Exception as e:
+        print("Handling Exception:", e)
+
+    finally:
+        print(f"Releasing Resource: {resource_name}")
+
+
+# ==========================================================
+# Main Program
+# ==========================================================
+if __name__ == "__main__":
+
+    print("\n" + "=" * 60)
+    print("1. FILE MANAGER")
+    print("=" * 60)
+
+    with FileManager("sample.txt", "w") as file:
+        file.write("Hello Context Manager!")
+
+    print("\n" + "=" * 60)
+    print("2. DATABASE CONNECTION")
+    print("=" * 60)
+
+    with DatabaseConnection() as db:
+        db.execute("SELECT * FROM employees")
+
+    print("\n" + "=" * 60)
+    
